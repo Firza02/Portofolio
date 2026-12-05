@@ -214,247 +214,118 @@
   }
 
   // ---------------------------------------------------------------------
-  // Loading screen — percentage counter tied to window 'load'.
-  // Dibatasi maksimum 2 detik: naik bertahap ke 90% sambil menunggu
-  // resource selesai dimuat, lalu loncat ke 100% begitu 'load' terpicu
-  // (atau begitu batas 2s tercapai, mana lebih dulu) dan fade out.
+  // Loading screen — wordmark "Firza." terisi gradasi sesuai persen.
+  // Persen naik halus menuju 97% selama durasi minimum, lalu ke 100%
+  // begitu 'load' terpicu (atau batas MAX_MS tercapai), kemudian overlay
+  // menyapu ke atas dan hero ter-reveal di baliknya.
   // ---------------------------------------------------------------------
   (function loadingScreen() {
     var overlay = document.getElementById('spaceLoading');
     var percentEl = document.getElementById('spaceLoadingPercent');
     var labelEl = document.getElementById('spaceLoadingLabel');
-    var warpCanvas = document.getElementById('spaceLoadingConstellation');
+    var barEl = document.getElementById('spaceLoadingBar');
     if (!overlay || !percentEl) return;
 
-    // Durasi minimum dijaga 3-5 detik: MIN_MS menjamin animasi warp sempat
-    // terlihat utuh walau halaman sudah siap lebih cepat; MAX_MS hanya
-    // jaring pengaman kalau 'load' telat.
-    var MIN_MS = 3600;
-    var MAX_MS = 5000;
+    var MIN_MS = 2600;
+    var MAX_MS = 4500;
     var startTime = performance.now();
     var pageLoaded = false;
     var finished = false;
+    var shown = 0;
+
+    // Logo navbar disembunyikan selama loading; wordmark loader "terbang"
+    // ke posisinya saat keluar, lalu logo asli muncul menggantikannya.
+    function releaseLogo() { document.body.classList.remove('logo-hold'); }
+    document.body.classList.add('logo-hold');
+    window.setTimeout(releaseLogo, MAX_MS + 4000); // jaring pengaman
+
+    function flyWordToNav(done) {
+      var word = overlay.querySelector('.loader-word');
+      var logo = document.querySelector('.nav-logo');
+      var nav = document.querySelector('nav');
+      if (!word || !logo || !word.animate) return false;
+      // Kalau halaman sudah tergulir, logo navbar sedang disembunyikan.
+      if (window.scrollY > 4 || (nav && nav.classList.contains('scrolled'))) return false;
+
+      var wr = word.getBoundingClientRect();
+      var lr = logo.getBoundingClientRect();
+      if (!wr.width || !wr.height || !lr.width || !lr.height) return false;
+
+      var scale = lr.height / wr.height;
+      var tx = lr.left - wr.left;
+      var ty = (lr.top + lr.height / 2) - (wr.top + (wr.height * scale) / 2);
+
+      // Salinan di luar overlay agar tidak ikut terpotong oleh wipe.
+      var flyer = word.cloneNode(true);
+      flyer.setAttribute('aria-hidden', 'true');
+      flyer.style.cssText =
+        'position:fixed;left:' + wr.left + 'px;top:' + wr.top + 'px;' +
+        'width:' + wr.width + 'px;height:' + wr.height + 'px;margin:0;' +
+        'z-index:10001;pointer-events:none;transform-origin:0 0;--p:100%;';
+      document.body.appendChild(flyer);
+      word.style.visibility = 'hidden';
+
+      var end = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
+      var anim = flyer.animate([
+        { transform: 'translate(0px,0px) scale(1)', opacity: 1 },
+        { transform: end, opacity: 1, offset: 0.82 },
+        { transform: end, opacity: 0 }
+      ], { duration: 1050, easing: 'cubic-bezier(0.7, 0, 0.2, 1)', fill: 'forwards' });
+
+      var landed = false;
+      function land() {
+        if (landed) return;
+        landed = true;
+        flyer.remove();
+        done();
+      }
+      anim.onfinish = land;
+      anim.oncancel = land;
+      return true;
+    }
+
+    function stageLabel(p) {
+      if (p < 25) return 'Initializing';
+      if (p < 55) return 'Loading assets';
+      if (p < 85) return 'Preparing interface';
+      return 'Almost there';
+    }
 
     function setPercent(p) {
-      percentEl.textContent = Math.round(p) + '%';
-    }
-
-    var ctx = warpCanvas ? warpCanvas.getContext('2d') : null;
-    var w, h, cx, cy;
-    function resize() {
-      if (!warpCanvas) return;
-      w = warpCanvas.width = window.innerWidth;
-      h = warpCanvas.height = window.innerHeight;
-      cx = w / 2;
-      cy = h / 2;
-    }
-    resize();
-    window.addEventListener('resize', resize);
-
-    // Bintang latar redup, berkelip tipis — tetap terlihat sepanjang loading.
-    var BG_STARS = (function () {
-      var arr = [];
-      for (var i = 0; i < 70; i++) {
-        arr.push({
-          xr: Math.random(), yr: Math.random(),
-          r: Math.random() * 1 + 0.4,
-          phase: Math.random() * Math.PI * 2,
-          speed: Math.random() * 0.002 + 0.0012,
-        });
-      }
-      return arr;
-    })();
-
-    function drawBgStars(now) {
-      BG_STARS.forEach(function (s) {
-        var tw = 0.3 + 0.3 * Math.sin(now * s.speed + s.phase);
-        ctx.beginPath();
-        ctx.fillStyle = 'rgba(147,197,253,' + tw + ')';
-        ctx.arc(s.xr * w, s.yr * h, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-
-    // Titik-titik pembentuk galaksi spiral di pusat (lengan + inti terang),
-    // dibuat sekali lewat formula spiral logaritmik — posisi relatif (rRatio,
-    // baseAngle) lalu diskalakan dengan radius galaksi saat digambar, jadi
-    // bentuknya tetap konsisten walau ukurannya membesar/mengecil.
-    var GALAXY_ARMS = 5;
-    var GALAXY_STAR_COUNT = 190;
-    var GALAXY_STARS = (function () {
-      var arr = [];
-      for (var i = 0; i < GALAXY_STAR_COUNT; i++) {
-        var arm = i % GALAXY_ARMS;
-        var rRatio = Math.pow(Math.random(), 0.55);
-        var armAngle = (arm / GALAXY_ARMS) * Math.PI * 2;
-        var twist = rRatio * 2.6; // kelokan spiral: makin jauh dari pusat, makin memutar
-        var scatter = (Math.random() - 0.5) * (0.22 + rRatio * 0.5); // lebar lengan
-        arr.push({
-          rRatio: rRatio,
-          baseAngle: armAngle + twist + scatter,
-          size: Math.random() * 1.2 + 0.5,
-          blue: Math.random() < 0.4,
-          phase: Math.random() * Math.PI * 2,
-          // Dipakai di fase "membubar" (runDisperse): posisi acak tersebar
-          // di layar (rasio, bukan piksel — aman kalau ukuran window
-          // berubah) dan ukuran target menyerupai bintang starfield utama,
-          // supaya frame terakhir loading sudah mirip background asli.
-          sxr: Math.random(),
-          syr: Math.random(),
-          plainSize: Math.random() * 1.2 + 0.6,
-        });
-      }
-      return arr;
-    })();
-
-    // Galaksi spiral yang berputar pelan di pusat — lengan + bulge keemasan
-    // di tengah, meniru foto galaksi spiral asli alih-alih sekadar cincin.
-    function drawGalaxy(now, galR) {
-      var rotation = -now * 0.00025; // dibalik arahnya
-
-      // Bulge: cahaya hangat di tengah galaksi.
-      var bulgeR = galR * 0.38;
-      var bulge = ctx.createRadialGradient(cx, cy, 0, cx, cy, bulgeR);
-      bulge.addColorStop(0, 'rgba(255,248,230,0.95)');
-      bulge.addColorStop(0.45, 'rgba(255,230,180,0.45)');
-      bulge.addColorStop(1, 'rgba(255,230,180,0)');
-      ctx.beginPath();
-      ctx.fillStyle = bulge;
-      ctx.arc(cx, cy, bulgeR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Lengan spiral: titik-titik tersebar sepanjang kurva, berkelip tipis.
-      GALAXY_STARS.forEach(function (gs) {
-        var r = gs.rRatio * galR;
-        var angle = gs.baseAngle + rotation;
-        var x = cx + Math.cos(angle) * r;
-        var y = cy + Math.sin(angle) * r;
-        var tw = 0.55 + 0.45 * Math.sin(now * 0.0025 + gs.phase);
-        var core = 1 - gs.rRatio; // lebih terang & padat mendekati pusat
-        var color = gs.blue ? '191,219,254' : '255,244,214';
-        ctx.beginPath();
-        ctx.fillStyle = 'rgba(' + color + ',' + (tw * (0.25 + core * 0.65)) + ')';
-        ctx.arc(x, y, gs.size, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // Halo redup mengelilingi galaksi.
-      var halo = ctx.createRadialGradient(cx, cy, galR * 0.5, cx, cy, galR * 1.15);
-      halo.addColorStop(0, 'rgba(147,197,253,0.08)');
-      halo.addColorStop(1, 'rgba(147,197,253,0)');
-      ctx.beginPath();
-      ctx.fillStyle = halo;
-      ctx.arc(cx, cy, galR * 1.15, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    var GAL_BASE_R = 70, GAL_RANGE_R = 90;
-
-    // Galaksi spiral yang membesar pelan di pusat seiring persen loading naik.
-    function drawConverge(percent, now) {
-      ctx.clearRect(0, 0, w, h);
-      drawBgStars(now);
-
-      var t = percent / 100;
-      drawGalaxy(now, GAL_BASE_R + t * GAL_RANGE_R);
-    }
-
-    // Fase "membubar": galaksi pelan-pelan lepas jadi titik-titik putih
-    // polos yang tersebar ke seluruh layar — warna & bulge galaksinya
-    // memudar sementara posisinya berpindah dari lengan spiral menuju
-    // posisi acak, meniru gaya starfield utama (#spaceCanvas). Dengan ini
-    // frame terakhir overlay sudah terlihat seperti background asli, jadi
-    // begitu overlay fade out, perpindahannya nyaris tak terlihat.
-    function runDisperse(onDone) {
-      var start = performance.now();
-      var DURATION = 1400;
-      var galR = GAL_BASE_R + GAL_RANGE_R;
-
-      function tick() {
-        var now = performance.now();
-        var g = Math.min(1, (now - start) / DURATION);
-        // ease-in-out: pelan di awal & akhir, tidak terasa terburu-buru.
-        var ease = g < 0.5 ? 4 * g * g * g : 1 - Math.pow(-2 * g + 2, 3) / 2;
-
-        ctx.clearRect(0, 0, w, h);
-        drawBgStars(now);
-
-        var rotation = -now * 0.00025;
-        var bulgeR = galR * 0.38 * (1 - ease);
-        if (bulgeR > 0.5) {
-          var bulge = ctx.createRadialGradient(cx, cy, 0, cx, cy, bulgeR);
-          bulge.addColorStop(0, 'rgba(255,248,230,' + (0.95 * (1 - ease)) + ')');
-          bulge.addColorStop(0.45, 'rgba(255,230,180,' + (0.45 * (1 - ease)) + ')');
-          bulge.addColorStop(1, 'rgba(255,230,180,0)');
-          ctx.beginPath();
-          ctx.fillStyle = bulge;
-          ctx.arc(cx, cy, bulgeR, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        GALAXY_STARS.forEach(function (gs) {
-          var r = gs.rRatio * galR;
-          var angle = gs.baseAngle + rotation;
-          var sx = cx + Math.cos(angle) * r;
-          var sy = cy + Math.sin(angle) * r;
-          var tx = gs.sxr * w, ty = gs.syr * h;
-          var x = sx + (tx - sx) * ease;
-          var y = sy + (ty - sy) * ease;
-
-          var tw = 0.55 + 0.45 * Math.sin(now * 0.0025 + gs.phase);
-          var core = 1 - gs.rRatio;
-          var color = gs.blue ? '191,219,254' : '255,244,214';
-          var size = gs.size + (gs.plainSize - gs.size) * ease;
-
-          if (ease < 1) {
-            ctx.beginPath();
-            ctx.fillStyle = 'rgba(' + color + ',' + (tw * (0.25 + core * 0.65) * (1 - ease)) + ')';
-            ctx.arc(x, y, size, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.beginPath();
-          ctx.fillStyle = 'rgba(255,255,255,' + (tw * 0.6 * ease) + ')';
-          ctx.arc(x, y, size, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        if (g < 1) {
-          requestAnimationFrame(tick);
-        } else {
-          onDone();
-        }
-      }
-      requestAnimationFrame(tick);
+      percentEl.textContent = Math.round(p);
+      overlay.style.setProperty('--p', p + '%');
+      if (barEl) barEl.style.transform = 'scaleX(' + (p / 100) + ')';
+      if (labelEl && !finished) labelEl.textContent = stageLabel(p);
     }
 
     function hide() {
       if (finished) return;
       finished = true;
       setPercent(100);
-      if (labelEl) labelEl.textContent = 'Warp engaged — Ready';
+      if (labelEl) labelEl.textContent = 'Ready';
 
-      function reveal() {
+      // Beri jeda singkat agar "100%" sempat terbaca, lalu wipe keluar.
+      window.setTimeout(function () {
+        var flying = !reduceMotion && flyWordToNav(releaseLogo);
+        if (!flying) releaseLogo();
         overlay.classList.add('is-hidden');
-        // Trigger animasi fade-up hero (lihat .fade-up di style.css) persis
-        // saat overlay mulai memudar, supaya transisi loading → halaman
-        // utama terasa menyambung, bukan konten yang langsung nongol instan.
-        document.body.classList.add('content-revealed');
-        runHeroNameReveal();
+        // Hero baru dimulai setelah wipe menyingkap area nama (wipe 0.95s,
+        // naik dari bawah); kalau serentak, separuh awal animasi partikel
+        // nama terjadi di balik overlay dan tidak terlihat.
+        window.setTimeout(function () {
+          document.body.classList.add('content-revealed');
+          runHeroNameReveal();
+        }, reduceMotion ? 0 : 600);
         window.setTimeout(function () {
           overlay.style.display = 'none';
-        }, 550);
-      }
-
-      if (ctx) {
-        runDisperse(reveal);
-      } else {
-        reveal();
-      }
+        }, 1100);
+      }, reduceMotion ? 0 : 450);
     }
+
+    window.addEventListener('load', function () { pageLoaded = true; });
 
     if (reduceMotion) {
       setPercent(0);
-      if (ctx) drawConverge(0, performance.now());
       window.addEventListener('load', hide);
       window.setTimeout(hide, MIN_MS);
       return;
@@ -462,28 +333,23 @@
 
     function tick() {
       if (finished) return;
-      var now = performance.now();
-      var elapsed = now - startTime;
+      var elapsed = performance.now() - startTime;
       var t = Math.min(1, elapsed / MIN_MS);
-      // Easing: naik stabil menuju 97% selama MIN_MS pertama (galaksi sudah
-      // hampir mencapai ukuran akhirnya), baru melompat ke 100% begitu
-      // halaman benar-benar siap DAN durasi minimum sudah terlewati.
-      var minElapsed = elapsed >= MIN_MS;
-      var target = (pageLoaded && minElapsed) ? 100 : Math.min(97, 97 * (1 - Math.pow(1 - t, 1.8)));
-      setPercent(target);
-      if (ctx) drawConverge(target, now);
+      var ready = pageLoaded && elapsed >= MIN_MS;
+      var target = ready ? 100 : Math.min(97, 97 * (1 - Math.pow(1 - t, 1.8)));
+      // Dekati target secara halus supaya lompatan ke 100% tidak menyentak.
+      shown += (target - shown) * (ready ? 0.22 : 0.12);
+      if (ready && shown > 99.4) shown = 100;
+      setPercent(shown);
 
-      if ((pageLoaded && minElapsed) || elapsed >= MAX_MS) {
+      if (shown >= 100 || elapsed >= MAX_MS) {
         hide();
         return;
       }
       requestAnimationFrame(tick);
     }
-
-    window.addEventListener('load', function () { pageLoaded = true; });
     requestAnimationFrame(tick);
   })();
-
   var canvas = document.getElementById('spaceCanvas');
   if (!canvas) return;
   var ctx = canvas.getContext('2d');
