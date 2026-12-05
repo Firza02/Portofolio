@@ -138,11 +138,15 @@
         e.target.style.opacity = '1';
         e.target.style.transform = 'translateY(0)';
         revealObserver.unobserve(e.target);
+        // Hand transitions back to the stylesheet once the reveal finishes,
+        // otherwise the inline reveal transition overrides hover effects.
+        const el = e.target;
+        setTimeout(() => { el.style.transition = ''; el.style.transform = ''; }, 700);
       }
     });
   }, { threshold: 0.1 });
 
-  document.querySelectorAll('.stat-card, .timeline-item, .skill-cat, .project-card, .cert-card, .about-highlights .highlight-row').forEach(el => {
+  document.querySelectorAll('.timeline-item, .skill-cat, .project-card, .cert-card, .about-highlights .highlight-row').forEach(el => {
     el.style.opacity = '0';
     el.style.transform = 'translateY(24px)';
     el.style.transition = 'opacity .6s ease, transform .6s ease';
@@ -195,6 +199,59 @@
     // Clear iframe to stop PDF rendering
     document.getElementById('pmBody').innerHTML = '';
   }
+
+  // Projects: open the PDF from the thumbnail or the always-visible button,
+  // and filter the grid by category.
+  (function () {
+    const grid = document.querySelector('.projects-grid');
+    if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll('.project-card'));
+    const filterButtons = Array.from(document.querySelectorAll('.proj-filter'));
+
+    function openCard(card) {
+      openProjModal({
+        tag: card.dataset.tag,
+        title: card.dataset.title,
+        pdf: card.dataset.pdf,
+        techs: card.dataset.techs.split('|')
+      });
+    }
+    grid.addEventListener('click', (e) => {
+      const trigger = e.target.closest('.project-thumb, .project-pdf-btn');
+      if (trigger) openCard(trigger.closest('.project-card'));
+    });
+    grid.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.project-thumb')) {
+        e.preventDefault();
+        openCard(e.target.closest('.project-card'));
+      }
+    });
+
+    filterButtons.forEach((btn) => {
+      const f = btn.dataset.filter;
+      const n = f === 'all' ? cards.length : cards.filter((c) => c.dataset.cat === f).length;
+      const badge = btn.querySelector('.proj-count');
+      if (badge) badge.textContent = n;
+      btn.addEventListener('click', () => {
+        filterButtons.forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        let i = 0;
+        cards.forEach((card) => {
+          const show = f === 'all' || card.dataset.cat === f;
+          card.hidden = !show;
+          if (show) {
+            card.style.opacity = '1';
+            card.style.setProperty('--i', i++);
+            card.classList.remove('is-entering');
+            void card.offsetWidth;
+            card.classList.add('is-entering');
+          }
+        });
+      });
+    });
+  })();
 
   // Certification tabs
   function switchTab(btn, paneId) {
@@ -274,8 +331,21 @@
     container.appendChild(p);
     setTimeout(() => p.remove(), (dur + 1) * 1000);
   }
+  // Hero offscreen / tab hidden -> pause the hero's CSS animations (see
+  // body.hero-offscreen in style.css) and stop spawning particle nodes.
+  const heroSection = document.querySelector('.hero');
+  if (heroSection && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      document.body.classList.toggle('hero-offscreen', !entry.isIntersecting);
+    }).observe(heroSection);
+  }
   particleContainers.forEach(container => {
-    setInterval(() => spawnParticle(container), 350);
+    const inHero = !!container.closest('.hero');
+    setInterval(() => {
+      if (document.hidden) return;
+      if (inHero && document.body.classList.contains('hero-offscreen')) return;
+      spawnParticle(container);
+    }, 350);
   });
 
   function bukaModalPDF(urlPDF) {
@@ -315,7 +385,7 @@ function tutupModalPDF() {
   });
 })();
 
-// ── Hero roles: slide-and-crossfade through role titles ──
+// ── Hero roles: typewriter through role titles ──
 (function () {
   const wordEl = document.getElementById('heroRolesWord');
   if (!wordEl) return;
@@ -323,21 +393,32 @@ function tutupModalPDF() {
   if (reduceMotion) return;
 
   const roles = ['Software Developer', 'Fullstack Developer', 'Data Analyst'];
+  const TYPE_MS = 70, DELETE_MS = 35, HOLD_MS = 1800, GAP_MS = 350;
   let roleIndex = 0;
+  let charIndex = roles[0].length;
+  let deleting = false;
 
-  function cycle() {
-    wordEl.classList.add('is-out-up');
-    setTimeout(() => {
-      roleIndex = (roleIndex + 1) % roles.length;
-      wordEl.textContent = roles[roleIndex];
-      wordEl.classList.remove('is-out-up');
-      wordEl.classList.add('is-in-bottom');
-      // Force reflow so the next class removal actually transitions in.
-      void wordEl.offsetWidth;
-      wordEl.classList.remove('is-in-bottom');
-    }, 400);
+  function tick() {
+    const full = roles[roleIndex];
+    if (!deleting) {
+      if (charIndex < full.length) {
+        charIndex++;
+        wordEl.textContent = full.slice(0, charIndex);
+        return setTimeout(tick, TYPE_MS);
+      }
+      deleting = true;
+      return setTimeout(tick, HOLD_MS);
+    }
+    if (charIndex > 0) {
+      charIndex--;
+      wordEl.textContent = full.slice(0, charIndex);
+      return setTimeout(tick, DELETE_MS);
+    }
+    deleting = false;
+    roleIndex = (roleIndex + 1) % roles.length;
+    setTimeout(tick, GAP_MS);
   }
-  setInterval(cycle, 2800);
+  setTimeout(tick, HOLD_MS);
 })();
 
 // ── Hero photo: subtle parallax tilt following the cursor ──
@@ -361,4 +442,36 @@ function tutupModalPDF() {
   heroRight.addEventListener('mouseleave', () => {
     wrap.style.transform = '';
   });
+})();
+
+// ── Stats strip: count up numbers when scrolled into view ──
+(function () {
+  const nums = document.querySelectorAll('.stat-num');
+  if (!nums.length || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const DURATION = 1200;
+  const parsed = [];
+  nums.forEach(el => {
+    const m = el.textContent.trim().match(/^(\d+)(.*)$/);
+    if (!m) return;
+    parsed.push({ el, target: parseInt(m[1], 10), suffix: m[2] });
+    el.textContent = '0' + m[2];
+  });
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      io.unobserve(entry.target);
+      const item = parsed.find(p => p.el === entry.target);
+      const start = performance.now();
+      (function step(now) {
+        const t = Math.min((now - start) / DURATION, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        item.el.textContent = Math.round(item.target * eased) + item.suffix;
+        if (t < 1) requestAnimationFrame(step);
+      })(start);
+    });
+  }, { threshold: 0.6 });
+  parsed.forEach(p => io.observe(p.el));
 })();

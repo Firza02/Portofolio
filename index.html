@@ -12,16 +12,28 @@
 <script src="script.js" defer></script>
 <!-- ===== SPACE THEME: behaviour (remove this line to revert the look) ===== -->
 <script src="space-loader.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 </head>
 <body>
 <!-- ===== SPACE THEME: loading screen START (remove this block to revert the look) ===== -->
 <div class="space-loading" id="spaceLoading" role="status" aria-live="polite" aria-label="Loading page">
-  <canvas class="space-loading-warp" id="spaceLoadingConstellation"></canvas>
-  <div class="space-loading-info">
-    <div class="space-loading-percent" id="spaceLoadingPercent">0%</div>
-    <div class="space-loading-label" id="spaceLoadingLabel">Warming up the warp drive…</div>
+  <div class="loader-blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="loader-grid" aria-hidden="true"></div>
+  <div class="loader-top">
+    <span class="loader-meta">Portfolio</span>
+    <span class="loader-status" id="spaceLoadingLabel">Initializing</span>
   </div>
+  <div class="loader-word" aria-hidden="true">
+    <span class="loader-word-base">Firza<i>.</i></span>
+    <span class="loader-word-fill">Firza<i>.</i></span>
+  </div>
+  <div class="loader-bottom">
+    <div class="loader-percent"><span id="spaceLoadingPercent">0</span><small>%</small></div>
+    <div class="loader-caption">Muhammad Firza Pahlevi</div>
+  </div>
+  <div class="loader-bar"><span id="spaceLoadingBar"></span></div>
 </div>
 <!-- ===== SPACE THEME: loading screen END ===== -->
 <!-- ===== SPACE THEME: markup START (remove this block to revert the look) ===== -->
@@ -100,7 +112,6 @@
 <div class="hero" id="intro">
   <!-- LEFT -->
   <div class="hero-left">
-    <div class="badge-open fade-up"><span class="badge-dot"></span>Open to Opportunities</div>
     <p class="greeting fade-up">Hello, I'm</p>
     <h1 class="hero-name" id="heroName">
       <canvas class="hero-name-canvas" id="heroNameCanvas" aria-hidden="true"></canvas>
@@ -117,6 +128,10 @@
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Download CV
       </a>
+      <a href="#projects" class="btn-outline">
+        View Projects
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
       <!--
       <a href="#contact" class="btn-outline">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
@@ -130,20 +145,24 @@
         <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
       </a>
       -->
-      <a class="social-btn" href="https://linkedin.com/in/firzapahlevi" target="_blank" title="LinkedIn">
-        <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+      <a class="social-btn" href="https://linkedin.com/in/firzapahlevi" target="_blank" aria-label="LinkedIn">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+        <span class="social-label">LinkedIn</span>
       </a>
-      <a class="social-btn" href="https://github.com/Firza02" target="_blank" title="GitHub">
-        <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
+      <a class="social-btn" href="https://github.com/Firza02" target="_blank" aria-label="GitHub">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
+        <span class="social-label">GitHub</span>
       </a>
-      <a class="social-btn" href="#" title="Portfolio">
-        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      <a class="social-btn" href="#" aria-label="Portfolio">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span class="social-label">Portfolio</span>
       </a>
     </div>
   </div>
 
   <!-- RIGHT -->
   <div class="hero-right">
+    <div class="hero-rings" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="photo-wrap">
       <!-- Particles -->
       <div class="photo-particles" id="particles"></div>
@@ -161,66 +180,21 @@
       <div class="photo-corner br"></div>
 
       <div class="photo-frame">
-        <img class="photo-img" src="assets/Profile.png" alt="Muhammad Firza Pahlevi">
+        <img class="photo-img" src="assets/Profile.png" alt="Muhammad Firza Pahlevi" decoding="async" fetchpriority="high">
       </div>
 
-      <!-- Orbiting role badges -->
-      <div class="orbit" aria-hidden="true">
-        <div class="orbit-arm" style="--a:270deg">
-          <div class="float-card fc-dev">
-            <div class="fc-icon">⟨/⟩</div>
-            <span>Software Developer</span>
-          </div>
-        </div>
-        <div class="orbit-arm" style="--a:30deg">
-          <div class="float-card fc-data">
-            <div class="fc-icon">🌐</div>
-            <span>Fullstack Developer</span>
-          </div>
-        </div>
-        <div class="orbit-arm" style="--a:150deg">
-          <div class="float-card fc-ml">
-            <div class="fc-icon">📊</div>
-            <span>Data Analyst</span>
-          </div>
-        </div>
+      <!-- Status indicator -->
+      <div class="status-indicator">
+        <span class="status-dot"></span>
+        <span class="status-label">Open to Opportunities</span>
       </div>
     </div>
   </div>
-</div>
 
-<!-- STATS STRIP -->
-<div class="stats-strip">
-  <div class="stat-card">
-    <div class="stat-icon">🚀</div>
-    <div>
-      <div class="stat-num">7+</div>
-      <div class="stat-label">Projects Completed</div>
-    </div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-icon">🏅</div>
-    <div>
-      <div class="stat-num">4+</div>
-      <div class="stat-label">Certifications & Achievements</div>
-    </div>
-  </div>
-  <!--
-  <div class="stat-card">
-    <div class="stat-icon">💼</div>
-    <div>
-      <div class="stat-num">1</div>
-      <div class="stat-label">Internship Experience</div>
-    </div>
-  </div>
-  -->
-  <div class="stat-card">
-    <div class="stat-icon">🤝</div>
-    <div>
-      <div class="stat-num">6+</div>
-      <div class="stat-label">Volunteers</div>
-    </div>
-  </div>
+  <a href="#about" class="scroll-hint" aria-label="Scroll to About">
+    <span class="scroll-mouse"><span class="scroll-wheel"></span></span>
+    <span class="scroll-text">Scroll</span>
+  </a>
 </div>
 
 <!-- ABOUT -->
@@ -229,13 +203,54 @@
   <h2 class="section-title">About Me</h2>
   <div class="about-grid">
     <div class="about-text">
-      <p>An Information Systems graduate with a strong focus on software and application development. I bring professional experience as an Application Developer Intern at Bank Central Asia (BCA), where I built and maintained business applications using OutSystems and gained hands-on exposure to real-world development workflows and business processes.</p>
-      <p>I believe that great technology should not only work well, but also solve real problems in a simple, effective, and meaningful way.</p>
+      <p class="about-lead">An Information Systems graduate with a strong focus on software and application development. Currently an IT Development Staff at Masuya Graha Trikencana, building and maintaining four production business applications across web, desktop, and mobile. Previously an Application Developer Intern at Bank Central Asia (BCA), with a Data Analytics for Business bootcamp at Bitlabs Academy.</p>
+      <div class="about-stats">
+        <div class="mini-stat"><span class="stat-num">7+</span><span class="stat-label">Projects</span></div>
+        <div class="mini-stat"><span class="stat-num">4+</span><span class="stat-label">Certifications</span></div>
+        <div class="mini-stat"><span class="stat-num">6+</span><span class="stat-label">Volunteers</span></div>
+      </div>
     </div>
-    <div class="about-highlights">
-      <div class="highlight-row"><span class="hi hi-logo"><img src="assets/logo-upn.png" alt="UPN Veteran Jawa Timur"></span><div><strong>Bachelor of Information Systems</strong><br><span>UPN Veteran Jawa Timur · 2022 - 2026</span><br><span>GPA 3.85/4.00 (Cum Laude)</span></div></div>
-      <div class="highlight-row"><span class="hi hi-logo"><img src="assets/logo-bca.png" alt="Bank Central Asia"></span><div><strong>Application Developer Intern — BCA</strong><br><span>OutSystems Developer · 2025</span></div></div>
-      <div class="highlight-row"><span class="hi hi-logo"><img src="assets/logo-surabaya.svg" alt="Surabaya"></span><div><strong>Surabaya, Indonesia</strong><br><span>Open to remote & relocation</span></div></div>
+    <blockquote class="about-quote">
+      <p>I believe that great technology should not only work well, but also solve real problems in a simple, effective, and meaningful way.</p>
+    </blockquote>
+  </div>
+  <div class="about-highlights">
+    <div class="highlight-row">
+      <span class="hi hi-logo"><img src="assets/logo-upn.png" alt="UPN Veteran Jawa Timur" loading="lazy" decoding="async"></span>
+      <div class="hl-body">
+        <span class="hl-tag">Education</span>
+        <strong>Bachelor of Information Systems</strong>
+        <span class="hl-meta">UPN Veteran Jawa Timur</span>
+        <span class="hl-date">2022 - 2026</span>
+        <span class="hl-badge">GPA 3.85/4.00 · Cum Laude</span>
+      </div>
+    </div>
+    <div class="highlight-row">
+      <span class="hi hi-logo"><img src="assets/logo-bitlabs.png" alt="Bitlabs Academy" loading="lazy" decoding="async"></span>
+      <div class="hl-body">
+        <span class="hl-tag">Bootcamp</span>
+        <strong>Data Analytics for Business</strong>
+        <span class="hl-meta">Bitlabs Academy · MSIB Batch 7</span>
+        <span class="hl-date">Sep 2024 - Dec 2024</span>
+      </div>
+    </div>
+    <div class="highlight-row">
+      <span class="hi hi-logo"><img src="assets/logo-bca.png" alt="Bank Central Asia" loading="lazy" decoding="async"></span>
+      <div class="hl-body">
+        <span class="hl-tag">Experience</span>
+        <strong>Application Developer Intern</strong>
+        <span class="hl-meta">PT Bank Central Asia Tbk</span>
+        <span class="hl-date">Feb 2025 - Aug 2025</span>
+      </div>
+    </div>
+    <div class="highlight-row">
+      <span class="hi hi-logo"><img src="assets/logo-masuya.png" alt="Masuya Graha Trikencana" loading="lazy" decoding="async"></span>
+      <div class="hl-body">
+        <span class="hl-tag">Current Role</span>
+        <strong>IT Development Staff</strong>
+        <span class="hl-meta">Masuya Graha Trikencana</span>
+        <span class="hl-date">Sept 2026 - Present</span>
+      </div>
     </div>
   </div>
 </section>
@@ -245,62 +260,53 @@
   <p class="section-label">Expertise</p>
   <h2 class="section-title">Skills</h2>
   <div class="skills-grid">
-    <div class="skill-cat" style="--cat-c:#3b82f6">
-      <div class="skill-cat-title"><span class="scat-icon">⟨/⟩</span> Development</div>
-      <div class="skill-marquee">
-        <div class="skill-track">
+    <div class="skill-cat sk-dev" style="--cat-c:#3b82f6">
+      <div class="skill-cat-title">
+        <span class="scat-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+        <span class="scat-name">Development</span>
+        <span class="scat-count">16</span>
+      </div>
+      <div class="skill-list">
+          <span class="skill-tag"><img class="tag-ic" src="assets/icons/go.svg" alt="" loading="lazy">Go</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/php.svg" alt="" loading="lazy">PHP</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/javascript.svg" alt="" loading="lazy">JavaScript</span>
+          <span class="skill-tag"><img class="tag-ic" src="assets/icons/typescript.svg" alt="" loading="lazy">TypeScript</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/java.svg" alt="" loading="lazy">Java</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/kotlin.svg" alt="" loading="lazy">Kotlin</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/laravel.svg" alt="" loading="lazy">Laravel</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/codeigniter.svg" alt="" loading="lazy">CodeIgniter</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/flask.svg" alt="" loading="lazy">Flask</span>
+          <span class="skill-tag"><img class="tag-ic" src="assets/icons/vue.svg" alt="" loading="lazy">Vue.js</span>
+          <span class="skill-tag"><img class="tag-ic" src="assets/icons/tailwindcss.svg" alt="" loading="lazy">Tailwind CSS</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/outsystems-mark.png" alt="" loading="lazy">OutSystems</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/html5.svg" alt="" loading="lazy">HTML5</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/css3.svg" alt="" loading="lazy">CSS3</span>
           <span class="skill-tag"><span class="tag-ic tag-ic--dot">RA</span>REST API</span>
           <span class="skill-tag"><span class="tag-ic tag-ic--dot">AI</span>API Integration</span>
-          <!-- duplicated for seamless loop -->
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/php.svg" alt="" loading="lazy">PHP</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/javascript.svg" alt="" loading="lazy">JavaScript</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/java.svg" alt="" loading="lazy">Java</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/kotlin.svg" alt="" loading="lazy">Kotlin</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/laravel.svg" alt="" loading="lazy">Laravel</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/codeigniter.svg" alt="" loading="lazy">CodeIgniter</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/flask.svg" alt="" loading="lazy">Flask</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/outsystems-mark.png" alt="" loading="lazy">OutSystems</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/html5.svg" alt="" loading="lazy">HTML5</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/css3.svg" alt="" loading="lazy">CSS3</span>
-          <span class="skill-tag" aria-hidden="true"><span class="tag-ic tag-ic--dot">RA</span>REST API</span>
-          <span class="skill-tag" aria-hidden="true"><span class="tag-ic tag-ic--dot">AI</span>API Integration</span>
-        </div>
       </div>
     </div>
-    <div class="skill-cat" style="--cat-c:#f59e0b">
-      <div class="skill-cat-title"><span class="scat-icon">🗃️</span> Database</div>
-      <div class="skill-marquee">
-        <div class="skill-track">
+    <div class="skill-cat sk-db" style="--cat-c:#f59e0b">
+      <div class="skill-cat-title">
+        <span class="scat-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></span>
+        <span class="scat-name">Database</span>
+        <span class="scat-count">6</span>
+      </div>
+      <div class="skill-list">
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/mysql.svg" alt="" loading="lazy">MySQL</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/mssql.svg" alt="" loading="lazy">SQL Server</span>
           <span class="skill-tag"><span class="tag-ic tag-ic--dot">DB</span>Database Design</span>
           <span class="skill-tag"><span class="tag-ic tag-ic--dot">ER</span>ERD</span>
           <span class="skill-tag"><span class="tag-ic tag-ic--dot">NM</span>Normalization</span>
           <span class="skill-tag"><span class="tag-ic tag-ic--dot">SQ</span>SQL Query</span>
-          <!-- duplicated for seamless loop -->
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/mysql.svg" alt="" loading="lazy">MySQL</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/mssql.svg" alt="" loading="lazy">SQL Server</span>
-          <span class="skill-tag" aria-hidden="true"><span class="tag-ic tag-ic--dot">DB</span>Database Design</span>
-          <span class="skill-tag" aria-hidden="true"><span class="tag-ic tag-ic--dot">ER</span>ERD</span>
-          <span class="skill-tag" aria-hidden="true"><span class="tag-ic tag-ic--dot">NM</span>Normalization</span>
-          <span class="skill-tag" aria-hidden="true"><span class="tag-ic tag-ic--dot">SQ</span>SQL Query</span>
-        </div>
       </div>
     </div>
-    <div class="skill-cat" style="--cat-c:#ec4899">
-      <div class="skill-cat-title"><span class="scat-icon">🛠️</span> Tools & Others</div>
-      <div class="skill-marquee">
-        <div class="skill-track">
+    <div class="skill-cat sk-tools" style="--cat-c:#ec4899">
+      <div class="skill-cat-title">
+        <span class="scat-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+        <span class="scat-name">Tools &amp; Others</span>
+        <span class="scat-count">9</span>
+      </div>
+      <div class="skill-list">
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/git.svg" alt="" loading="lazy">Git</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/figma.svg" alt="" loading="lazy">Figma</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/canva.svg" alt="" loading="lazy">Canva</span>
@@ -310,23 +316,15 @@
           <span class="skill-tag"><span class="tag-ic tag-ic--dot">NB</span>NetBeans</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/androidstudio.svg" alt="" loading="lazy">Android Studio</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/dbeaver.svg" alt="" loading="lazy">DBeaver</span>
-          <!-- duplicated for seamless loop -->
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/git.svg" alt="" loading="lazy">Git</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/figma.svg" alt="" loading="lazy">Figma</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/canva.svg" alt="" loading="lazy">Canva</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/vscode.svg" alt="" loading="lazy">Visual Studio Code</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/phpmyadmin.svg" alt="" loading="lazy">phpMyAdmin</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/googlecolab.svg" alt="" loading="lazy">Google Colab</span>
-          <span class="skill-tag" aria-hidden="true"><span class="tag-ic tag-ic--dot">NB</span>NetBeans</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/androidstudio.svg" alt="" loading="lazy">Android Studio</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/dbeaver.svg" alt="" loading="lazy">DBeaver</span>
-        </div>
       </div>
     </div>
-    <div class="skill-cat" style="--cat-c:#06b6d4">
-      <div class="skill-cat-title"><span class="scat-icon">📊</span> Data Analytics</div>
-      <div class="skill-marquee">
-        <div class="skill-track">
+    <div class="skill-cat sk-data" style="--cat-c:#06b6d4">
+      <div class="skill-cat-title">
+        <span class="scat-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span>
+        <span class="scat-name">Data Analytics</span>
+        <span class="scat-count">9</span>
+      </div>
+      <div class="skill-list">
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/python.svg" alt="" loading="lazy">Python</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/pandas.svg" alt="" loading="lazy">Pandas</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/numpy.svg" alt="" loading="lazy">NumPy</span>
@@ -336,37 +334,21 @@
           <span class="skill-tag"><span class="tag-ic tag-ic--dot">ET</span>ETL</span>
           <span class="skill-tag"><span class="tag-ic tag-ic--dot">DV</span>Data Visualization</span>
           <span class="skill-tag"><span class="tag-ic tag-ic--dot">SQ</span>SQL</span>
-          <!-- duplicated for seamless loop -->
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/python.svg" alt="" loading="lazy">Python</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/pandas.svg" alt="" loading="lazy">Pandas</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/numpy.svg" alt="" loading="lazy">NumPy</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/tableau.svg" alt="" loading="lazy">Tableau</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/excel.svg" alt="" loading="lazy">Excel</span>
-          <span class="skill-tag" aria-hidden="true"><span class="tag-ic tag-ic--dot">ED</span>EDA</span>
-          <span class="skill-tag" aria-hidden="true"><span class="tag-ic tag-ic--dot">ET</span>ETL</span>
-          <span class="skill-tag" aria-hidden="true"><span class="tag-ic tag-ic--dot">DV</span>Data Visualization</span>
-          <span class="skill-tag" aria-hidden="true"><span class="tag-ic tag-ic--dot">SQ</span>SQL</span>
-        </div>
       </div>
     </div>
-    <div class="skill-cat" style="--cat-c:#7c3aed">
-      <div class="skill-cat-title"><span class="scat-icon">🧠</span> AI / NLP</div>
-      <div class="skill-marquee">
-        <div class="skill-track">
+    <div class="skill-cat sk-ai" style="--cat-c:#7c3aed">
+      <div class="skill-cat-title">
+        <span class="scat-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg></span>
+        <span class="scat-name">AI / NLP</span>
+        <span class="scat-count">6</span>
+      </div>
+      <div class="skill-list">
           <span class="skill-tag"><span class="tag-ic tag-ic--dot">IB</span>IndoBERT</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/huggingface.svg" alt="" loading="lazy">Transformers</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/python.svg" alt="" loading="lazy">Python</span>
           <span class="skill-tag"><img class="tag-ic" src="assets/icons/pytorch.svg" alt="" loading="lazy">PyTorch</span>
           <span class="skill-tag"><span class="tag-ic tag-ic--dot">NL</span>NLP</span>
           <span class="skill-tag"><span class="tag-ic tag-ic--dot">SA</span>Sentiment Analysis</span>
-          <!-- duplicated for seamless loop -->
-          <span class="skill-tag" aria-hidden="true"><span class="tag-ic tag-ic--dot">IB</span>IndoBERT</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/huggingface.svg" alt="" loading="lazy">Transformers</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/python.svg" alt="" loading="lazy">Python</span>
-          <span class="skill-tag" aria-hidden="true"><img class="tag-ic" src="assets/icons/pytorch.svg" alt="" loading="lazy">PyTorch</span>
-          <span class="skill-tag" aria-hidden="true"><span class="tag-ic tag-ic--dot">NL</span>NLP</span>
-          <span class="skill-tag" aria-hidden="true"><span class="tag-ic tag-ic--dot">SA</span>Sentiment Analysis</span>
-        </div>
       </div>
     </div>
   </div>
@@ -377,55 +359,73 @@
   <p class="section-label">Career</p>
   <h2 class="section-title">Experience</h2>
   <div class="timeline">
-    <div class="timeline-item">
+    <div class="timeline-item is-current" style="--c-rgb:34,211,238">
       <div class="tl-date">Sept 2026 - Present</div>
       <div class="tl-card">
+        <span class="tl-badge"><span class="tl-badge-dot"></span>Current</span>
         <div class="tl-header">
-          <img class="tl-logo" src="assets/logo-masuya.png" alt="Masuya Graha Trikencana">
+          <img class="tl-logo" src="assets/logo-masuya.png" alt="Masuya Graha Trikencana" loading="lazy" decoding="async">
           <div>
             <div class="tl-role">IT Development - Staff</div>
             <div class="tl-company">Masuya Graha Trikencana</div>
           </div>
         </div>
-        <div class="tl-desc">Develop and maintain 4 company business applications covering web, desktop, mobile delivery, and mobile sales platforms to support daily operations. Implement new features and system improvements based on business needs, as well as troubleshooting and debugging to resolve bugs and functional issues.</div>
+        <ul class="tl-points">
+          <li>Develop and maintain 4 company business applications: web, desktop, mobile delivery, and mobile sales platforms.</li>
+          <li>Implement new features and system improvements based on business needs.</li>
+          <li>Troubleshoot and debug to resolve bugs and functional issues.</li>
+        </ul>
+        <div class="tl-stack">
+          <span class="skill-tag"><img class="tag-ic" src="assets/icons/go.svg" alt="" loading="lazy">Go</span>
+          <span class="skill-tag"><img class="tag-ic" src="assets/icons/laravel.svg" alt="" loading="lazy">Laravel</span>
+          <span class="skill-tag"><img class="tag-ic" src="assets/icons/kotlin.svg" alt="" loading="lazy">Kotlin</span>
+          <span class="skill-tag"><img class="tag-ic" src="assets/icons/java.svg" alt="" loading="lazy">Java</span>
+          <span class="skill-tag"><img class="tag-ic" src="assets/icons/mssql.svg" alt="" loading="lazy">SQL Server</span>
+        </div>
       </div>
     </div>
 
-    <div class="timeline-item">
+    <div class="timeline-item" style="--c-rgb:251,191,36">
       <div class="tl-date">Feb 2025 - Aug 2025</div>
       <div class="tl-card">
         <div class="tl-header">
-          <img class="tl-logo" src="assets/logo-bca.png" alt="Bank Central Asia (BCA)">
+          <img class="tl-logo" src="assets/logo-bca.png" alt="Bank Central Asia (BCA)" loading="lazy" decoding="async">
           <div>
             <div class="tl-role">Application Developer - Intern</div>
             <div class="tl-company">Bank Central Asia (BCA)</div>
           </div>
         </div>
-        <div class="tl-desc">Revamped an internal business application using OutSystems Service Studio to improve the division's operational efficiency, simplify workflows, and optimize the user experience through feature and interface enhancements.</div>
+        <ul class="tl-points">
+          <li>Revamped an internal business application using OutSystems Service Studio.</li>
+          <li>Improved the division's operational efficiency and simplified workflows.</li>
+          <li>Optimized the user experience through feature and interface enhancements.</li>
+        </ul>
+        <div class="tl-stack">
+          <span class="skill-tag"><img class="tag-ic" src="assets/icons/outsystems-mark.png" alt="" loading="lazy">OutSystems</span>
+        </div>
       </div>
     </div>
 
-    <!--    <div class="timeline-item">
-      <div class="tl-date">Sep 2024 - Dec 2024</div>
-      <div class="tl-card">
-        <div class="tl-role">Data Analytics For Business — Bootcamp</div>
-        <div class="tl-company">Bitlabs Academy</div>
-        <div class="tl-desc">Joined the Data Analytics for Business program through MSIB Kampus Merdeka Batch 7, covering data analysis using Excel and Python (Pandas, Matplotlib) and building interactive dashboards with Tableau.</div>
-      </div>
-    </div>
-    -->
-
-    <div class="timeline-item">
+    <div class="timeline-item" style="--c-rgb:167,139,250">
       <div class="tl-date">May 2020 - Oct 2021</div>
       <div class="tl-card">
         <div class="tl-header">
-          <img class="tl-logo" src="assets/logo-geekfam.png" alt="Geekfam Indonesia">
+          <img class="tl-logo" src="assets/logo-geekfam.png" alt="Geekfam Indonesia" loading="lazy" decoding="async">
           <div>
             <div class="tl-role">Mobile Legends - Esports Athlete</div>
             <div class="tl-company">Geekfam Indonesia</div>
           </div>
         </div>
-        <div class="tl-desc">Served as a core player in the Mobile Legends Professional League (MPL), responsible for executing team strategy, in-match communication, opponent analysis, and post-match evaluation to improve team performance.</div>
+        <ul class="tl-points">
+          <li>Core player in the Mobile Legends Professional League (MPL).</li>
+          <li>Executed team strategy and led in-match communication.</li>
+          <li>Analyzed opponents and evaluated matches to improve team performance.</li>
+        </ul>
+        <div class="tl-stack">
+          <span class="skill-tag"><span class="tag-ic tag-ic--dot">TS</span>Team Strategy</span>
+          <span class="skill-tag"><span class="tag-ic tag-ic--dot">CM</span>Communication</span>
+          <span class="skill-tag"><span class="tag-ic tag-ic--dot">OA</span>Opponent Analysis</span>
+        </div>
       </div>
     </div>
   </div>
@@ -435,22 +435,30 @@
 <section id="projects">
   <p class="section-label">Portfolio</p>
   <h2 class="section-title">Projects</h2>
+  <div class="proj-filters" role="group" aria-label="Filter projects">
+    <button type="button" class="proj-filter active" data-filter="all" aria-pressed="true">All <span class="proj-count">7</span></button>
+    <button type="button" class="proj-filter" data-filter="web" aria-pressed="false">Web Apps <span class="proj-count">3</span></button>
+    <button type="button" class="proj-filter" data-filter="data" aria-pressed="false">Data &amp; Analytics <span class="proj-count">3</span></button>
+    <button type="button" class="proj-filter" data-filter="network" aria-pressed="false">Network <span class="proj-count">1</span></button>
+  </div>
   <div class="projects-grid">
-    <div class="project-card featured" style="--cat-c:#3b82f6">
-      <span class="project-featured-badge">⭐ Featured Project</span>
-      <div class="project-thumb">
-        <img loading="lazy" src="assets/project7.png" alt="DistribuHub" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <article class="project-card featured" data-cat="web" data-pdf="assets/project7.pdf" data-title="DistribuHub Website" data-tag="Web App" data-techs="Laravel|PHP|MySQL|Bootstrap|JavaScript" style="--cat-c:#3b82f6">
+      <span class="project-featured-badge">&#11088; Featured Project</span>
+      <div class="project-thumb" role="button" tabindex="0" aria-label="Open PDF: DistribuHub Website">
+        <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span class="project-index"></span></div>
+        <img loading="lazy" decoding="async" src="assets/project7.png" alt="DistribuHub" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
         <div class="project-thumb-placeholder" style="display:none">
           <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-          <span>project7.jpg</span>
+          <span>project7.png</span>
         </div>
-        <div class="project-overlay"><button class="project-overlay-btn" onclick="openProjModal({tag:'Web App',title:'DistribuHub',pdf:'assets/project7.pdf',techs:['Laravel', 'PHP', 'MySQL','Bootstrap','JavaScript']})">📄 View PDF</button></div>
       </div>
       <div class="project-info">
-        <span class="project-tag">Web App</span>
-        <span class="project-tag">Fullstack</span>
+        <div class="project-tags">
+          <span class="project-tag">Web App</span>
+          <span class="project-tag">Fullstack</span>
+        </div>
         <div class="project-title">DistribuHub Website</div>
-        <div class="project-desc">A full-stack distributor management system built with Laravel — covering product, customer, and transaction management with a relational MySQL database.</div>
+        <div class="project-desc">A full-stack distributor management system built with Laravel &mdash; covering product, customer, and transaction management with a relational MySQL database.</div>
         <div class="project-techs">
           <span class="project-tech"><img class="tag-ic" src="assets/icons/laravel.svg" alt="" loading="lazy">Laravel</span>
           <span class="project-tech"><img class="tag-ic" src="assets/icons/php.svg" alt="" loading="lazy">PHP</span>
@@ -458,27 +466,84 @@
           <span class="project-tech"><img class="tag-ic" src="assets/icons/bootstrap.svg" alt="" loading="lazy">Bootstrap</span>
           <span class="project-tech"><img class="tag-ic" src="assets/icons/javascript.svg" alt="" loading="lazy">JavaScript</span>
         </div>
-        <div class="project-card-actions">
-          <a class="project-github-btn" href="https://github.com/Firza02/DistribuHub.git" target="_blank">
-          <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
-            View on GitHub
-          </a>
+        <div class="project-actions">
+          <button type="button" class="project-pdf-btn"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg> View PDF</button>
+          <a class="project-github-btn" href="https://github.com/Firza02/DistribuHub.git" target="_blank" rel="noopener"><svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg> GitHub</a>
         </div>
       </div>
-    </div>
+    </article>
 
-    <div class="project-card" style="--cat-c:#06b6d4" onclick="openLightbox('assets/project3.png','BCA Internal Application')">
-      <div class="project-thumb">
-        <img loading="lazy" src="assets/project3.png" alt="BCA Application" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <article class="project-card" data-cat="web" data-pdf="assets/project1.pdf" data-title="MojoTour Website" data-tag="Web App" data-techs="PHP|MySQL|HTML5|CSS3" style="--cat-c:#3b82f6">
+      <div class="project-thumb" role="button" tabindex="0" aria-label="Open PDF: MojoTour Website">
+        <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span class="project-index"></span></div>
+        <img loading="lazy" decoding="async" src="assets/project1.jpg" alt="MojoTour" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="project-thumb-placeholder" style="display:none">
+          <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          <span>project1.jpg</span>
+        </div>
+      </div>
+      <div class="project-info">
+        <div class="project-tags">
+          <span class="project-tag">Web App</span>
+        </div>
+        <div class="project-title">MojoTour Website</div>
+        <div class="project-desc">MojoTour is a village tourism website that provides information on destinations, accommodation, culinary spots, and transportation, complete with an interactive map and an online booking system to enhance the user's travel experience.</div>
+        <div class="project-techs">
+          <span class="project-tech"><img class="tag-ic" src="assets/icons/php.svg" alt="" loading="lazy">PHP</span>
+          <span class="project-tech"><img class="tag-ic" src="assets/icons/mysql.svg" alt="" loading="lazy">MySQL</span>
+          <span class="project-tech"><img class="tag-ic" src="assets/icons/html5.svg" alt="" loading="lazy">HTML5</span>
+          <span class="project-tech"><img class="tag-ic" src="assets/icons/css3.svg" alt="" loading="lazy">CSS3</span>
+        </div>
+        <div class="project-actions">
+          <button type="button" class="project-pdf-btn"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg> View PDF</button>
+          <a class="project-github-btn" href="https://github.com/Firza02/MojoTour" target="_blank" rel="noopener"><svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg> GitHub</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="project-card" data-cat="web" data-pdf="assets/project2.pdf" data-title="Decision Support System" data-tag="Web App" data-techs="PHP|MySQL|HTML5|CSS3" style="--cat-c:#3b82f6">
+      <div class="project-thumb" role="button" tabindex="0" aria-label="Open PDF: Decision Support System">
+        <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span class="project-index"></span></div>
+        <img loading="lazy" decoding="async" src="assets/project2.png" alt="Decision Support System" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="project-thumb-placeholder" style="display:none">
+          <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          <span>project2.png</span>
+        </div>
+      </div>
+      <div class="project-info">
+        <div class="project-tags">
+          <span class="project-tag">Decision Science</span>
+          <span class="project-tag">Web App</span>
+        </div>
+        <div class="project-title">Decision Support System</div>
+        <div class="project-desc">A web-based Decision Support System designed to assist decision-making by combining the AHP method for criteria weighting and the SAW method for ranking the best alternatives.</div>
+        <div class="project-techs">
+          <span class="project-tech"><img class="tag-ic" src="assets/icons/php.svg" alt="" loading="lazy">PHP</span>
+          <span class="project-tech"><img class="tag-ic" src="assets/icons/mysql.svg" alt="" loading="lazy">MySQL</span>
+          <span class="project-tech"><img class="tag-ic" src="assets/icons/html5.svg" alt="" loading="lazy">HTML5</span>
+          <span class="project-tech"><img class="tag-ic" src="assets/icons/css3.svg" alt="" loading="lazy">CSS3</span>
+        </div>
+        <div class="project-actions">
+          <button type="button" class="project-pdf-btn"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg> View PDF</button>
+          <a class="project-github-btn" href="https://github.com/Firza02/Sistem-Pendukung-Keputusan" target="_blank" rel="noopener"><svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg> GitHub</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="project-card" data-cat="data" data-pdf="assets/project3.pdf" data-title="Multi-Aspect Sentiment Analysis" data-tag="Data Science" data-techs="Flask|Python|HTML5|CSS3" style="--cat-c:#06b6d4">
+      <div class="project-thumb" role="button" tabindex="0" aria-label="Open PDF: Multi-Aspect Sentiment Analysis">
+        <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span class="project-index"></span></div>
+        <img loading="lazy" decoding="async" src="assets/project3.png" alt="Multi-Aspect Sentiment Analysis" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
         <div class="project-thumb-placeholder" style="display:none">
           <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
           <span>project3.png</span>
         </div>
-        <div class="project-overlay"><button class="project-overlay-btn" onclick="openProjModal({tag:'Web App',title:'Sentiment Analysis',pdf:'assets/project3.pdf',techs:['Flask','Python','HTML','CSS']})">📄 View PDF</button></div>
       </div>
       <div class="project-info">
-        <span class="project-tag">🎓 Final Project</span>
-        <span class="project-tag">Data Science</span>
+        <div class="project-tags">
+          <span class="project-tag">&#127891; Final Project</span>
+          <span class="project-tag">Data Science</span>
+        </div>
         <div class="project-title">Multi-Aspect Sentiment Analysis</div>
         <div class="project-desc">Developed an IndoBERT-based sentiment analysis system, covering data collection and preprocessing, sentiment labeling, fine-tuning, model evaluation, and implementation into a website.</div>
         <div class="project-techs">
@@ -487,45 +552,27 @@
           <span class="project-tech"><img class="tag-ic" src="assets/icons/html5.svg" alt="" loading="lazy">HTML5</span>
           <span class="project-tech"><img class="tag-ic" src="assets/icons/css3.svg" alt="" loading="lazy">CSS3</span>
         </div>
-      </div>
-    </div>
-
-    <div class="project-card" style="--cat-c:#06b6d4">
-      <div class="project-thumb">
-        <img loading="lazy" src="assets/project4.png" alt="Analytics Dashboard" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-        <div class="project-thumb-placeholder" style="display:none">
-          <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-          <span>project4.png</span>
-        </div>
-        <div class="project-overlay"><button class="project-overlay-btn" onclick="openProjModal({tag:'Web App',title:'MojoTour',pdf:'assets/project4.pdf',techs:['Python','Pandas','Tableau','MySQL','Excel']})">📄 View PDF</button></div>
-      </div>
-      <div class="project-info">
-        <span class="project-tag">Data Analytics</span>
-        <div class="project-title">Hotel Booking Data Analysis</div>
-        <div class="project-desc">Analyzed and processed data using Python, then presented insights through an interactive Tableau dashboard equipped with dynamic filters to support data-driven monitoring and decision-making.</div>
-        <div class="project-techs">
-          <span class="project-tech"><img class="tag-ic" src="assets/icons/python.svg" alt="" loading="lazy">Python</span>
-          <span class="project-tech"><img class="tag-ic" src="assets/icons/pandas.svg" alt="" loading="lazy">Pandas</span>
-          <span class="project-tech"><img class="tag-ic" src="assets/icons/tableau.svg" alt="" loading="lazy">Tableau</span>
-          <span class="project-tech"><img class="tag-ic" src="assets/icons/mysql.svg" alt="" loading="lazy">MySQL</span>
-          <span class="project-tech"><img class="tag-ic" src="assets/icons/excel.svg" alt="" loading="lazy">Excel</span>
+        <div class="project-actions">
+          <button type="button" class="project-pdf-btn"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg> View PDF</button>
         </div>
       </div>
-    </div>
+    </article>
 
-    <div class="project-card" style="--cat-c:#06b6d4">
-      <div class="project-thumb">
-        <img loading="lazy" src="assets/project5.png" alt="Inventory" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <article class="project-card" data-cat="data" data-pdf="assets/project5.pdf" data-title="Data Warehouse &amp; OLAP" data-tag="Data Warehouse" data-techs="PHP|JavaScript|MDX|CSS|Mondrian OLAP|Apache Tomcat" style="--cat-c:#06b6d4">
+      <div class="project-thumb" role="button" tabindex="0" aria-label="Open PDF: Data Warehouse &amp; OLAP">
+        <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span class="project-index"></span></div>
+        <img loading="lazy" decoding="async" src="assets/project5.png" alt="Data Warehouse and OLAP" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
         <div class="project-thumb-placeholder" style="display:none">
           <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
           <span>project5.png</span>
         </div>
-        <div class="project-overlay"><button class="project-overlay-btn" onclick="openProjModal({tag:'Web App',title:'Data Warehouse & OLAP',pdf:'assets/project5.pdf',techs:['PHP, JavaScript, MDX, HTML, CSS']})">📄 View PDF</button></div>
       </div>
       <div class="project-info">
-        <span class="project-tag">Data Warehouse</span>
-        <span class="project-tag">Web App</span>
-        <div class="project-title">Data Warehouse & OLAP</div>
+        <div class="project-tags">
+          <span class="project-tag">Data Warehouse</span>
+          <span class="project-tag">Web App</span>
+        </div>
+        <div class="project-title">Data Warehouse &amp; OLAP</div>
         <div class="project-desc">A web-based Data Warehouse built on MySQL and Mondrian OLAP. This system consolidates sales, purchasing, and HR data into an interactive dashboard for dynamic multi-dimensional analysis.</div>
         <div class="project-techs">
           <span class="project-tech"><img class="tag-ic" src="assets/icons/php.svg" alt="" loading="lazy">PHP</span>
@@ -535,90 +582,65 @@
           <span class="project-tech"><span class="tag-ic tag-ic--dot">OL</span>Mondrian OLAP</span>
           <span class="project-tech"><img class="tag-ic" src="assets/icons/tomcat.svg" alt="" loading="lazy">Apache Tomcat</span>
         </div>
-        <div class="project-card-actions">
-          <a class="project-github-btn" href="https://github.com/Firza02/DataWarehouse-OLAP" target="_blank">
-          <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
-            View on GitHub
-          </a>
+        <div class="project-actions">
+          <button type="button" class="project-pdf-btn"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg> View PDF</button>
+          <a class="project-github-btn" href="https://github.com/Firza02/DataWarehouse-OLAP" target="_blank" rel="noopener"><svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg> GitHub</a>
         </div>
       </div>
-    </div>
+    </article>
 
-    <div class="project-card" style="--cat-c:#06b6d4">
-      <div class="project-thumb">
-        <img loading="lazy" src="assets/project2.png" alt="Analytics Dashboard" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <article class="project-card" data-cat="data" data-pdf="assets/project4.pdf" data-title="Hotel Booking Data Analysis" data-tag="Data Analytics" data-techs="Python|Pandas|Tableau|MySQL|Excel" style="--cat-c:#06b6d4">
+      <div class="project-thumb" role="button" tabindex="0" aria-label="Open PDF: Hotel Booking Data Analysis">
+        <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span class="project-index"></span></div>
+        <img loading="lazy" decoding="async" src="assets/project4.png" alt="Hotel Booking analytics dashboard" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
         <div class="project-thumb-placeholder" style="display:none">
           <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-          <span>project2.png</span>
+          <span>project4.png</span>
         </div>
-        <div class="project-overlay"><button class="project-overlay-btn" onclick="openProjModal({tag:'Web App',title:'MojoTour',pdf:'assets/project2.pdf',techs:['Python','Pandas','Tableau','MySQL','Excel']})">📄 View PDF</button></div>
       </div>
       <div class="project-info">
-        <span class="project-tag">Decision Science</span>
-        <span class="project-tag">Web App</span>
-        <div class="project-title">Decision Support System</div>
-        <div class="project-desc">A web-based Decision Support System designed to assist decision-making by combining the AHP method for criteria weighting and the SAW method for ranking the best alternatives.</div>
+        <div class="project-tags">
+          <span class="project-tag">Data Analytics</span>
+        </div>
+        <div class="project-title">Hotel Booking Data Analysis</div>
+        <div class="project-desc">Analyzed and processed data using Python, then presented insights through an interactive Tableau dashboard equipped with dynamic filters to support data-driven monitoring and decision-making.</div>
         <div class="project-techs">
-          <span class="project-tech"><img class="tag-ic" src="assets/icons/php.svg" alt="" loading="lazy">PHP</span>
+          <span class="project-tech"><img class="tag-ic" src="assets/icons/python.svg" alt="" loading="lazy">Python</span>
+          <span class="project-tech"><img class="tag-ic" src="assets/icons/pandas.svg" alt="" loading="lazy">Pandas</span>
+          <span class="project-tech"><img class="tag-ic" src="assets/icons/tableau.svg" alt="" loading="lazy">Tableau</span>
           <span class="project-tech"><img class="tag-ic" src="assets/icons/mysql.svg" alt="" loading="lazy">MySQL</span>
-          <span class="project-tech"><img class="tag-ic" src="assets/icons/html5.svg" alt="" loading="lazy">HTML5</span>
-          <span class="project-tech"><img class="tag-ic" src="assets/icons/css3.svg" alt="" loading="lazy">CSS3</span>
+          <span class="project-tech"><img class="tag-ic" src="assets/icons/excel.svg" alt="" loading="lazy">Excel</span>
         </div>
-        <div class="project-card-actions">
-          <a class="project-github-btn" href="https://github.com/Firza02/Sistem-Pendukung-Keputusan" target="_blank">
-          <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
-            View on GitHub
-          </a>
+        <div class="project-actions">
+          <button type="button" class="project-pdf-btn"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg> View PDF</button>
         </div>
       </div>
-    </div>
+    </article>
 
-    <div class="project-card" style="--cat-c:#3b82f6">
-      <div class="project-thumb">
-        <img loading="lazy" src="assets/project1.jpg" alt="MojoTour" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-        <div class="project-thumb-placeholder" style="display:none">
-          <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-          <span>project1.jpg</span>
-        </div>
-        <div class="project-overlay"><button class="project-overlay-btn" onclick="openProjModal({tag:'Web App',title:'MojoTour',pdf:'assets/project1.pdf',techs:['PHP','MySQL','HTML/CSS']})">📄 View PDF</button></div>
-      </div>
-      <div class="project-info">
-        <span class="project-tag">Web App</span>
-        <div class="project-title">MojoTour Website</div>
-        <div class="project-desc">MojoTour is a village tourism website that provides information on destinations, accommodation, culinary spots, and transportation, complete with an interactive map and an online booking system to enhance the user's travel experience.</div>
-        <div class="project-techs">
-          <span class="project-tech"><img class="tag-ic" src="assets/icons/php.svg" alt="" loading="lazy">PHP</span>
-          <span class="project-tech"><img class="tag-ic" src="assets/icons/mysql.svg" alt="" loading="lazy">MySQL</span>
-          <span class="project-tech"><img class="tag-ic" src="assets/icons/html5.svg" alt="" loading="lazy">HTML5</span>
-          <span class="project-tech"><img class="tag-ic" src="assets/icons/css3.svg" alt="" loading="lazy">CSS3</span>
-        </div>
-        <div class="project-card-actions">
-          <a class="project-github-btn" href="https://github.com/Firza02/MojoTour" target="_blank">
-          <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
-            View on GitHub
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <div class="project-card" style="--cat-c:#f59e0b">
-      <div class="project-thumb">
-        <img loading="lazy" src="assets/project6.png" alt="BI Report" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <article class="project-card" data-cat="network" data-pdf="assets/project6.pdf" data-title="Network Design and Configuration" data-tag="Network" data-techs="Cisco Packet Tracer" style="--cat-c:#f59e0b">
+      <div class="project-thumb" role="button" tabindex="0" aria-label="Open PDF: Network Design and Configuration">
+        <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span class="project-index"></span></div>
+        <img loading="lazy" decoding="async" src="assets/project6.png" alt="Network design" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
         <div class="project-thumb-placeholder" style="display:none">
           <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
           <span>project6.png</span>
         </div>
-        <div class="project-overlay"><button class="project-overlay-btn" onclick="openProjModal({tag:'Network',title:'Network Design and Configuration',pdf:'assets/project6.pdf',techs:['Cisco Packet Tracer']})">📄 View PDF</button></div>
       </div>
       <div class="project-info">
-        <span class="project-tag">Network Management Design</span>
+        <div class="project-tags">
+          <span class="project-tag">Network Management Design</span>
+        </div>
         <div class="project-title">Network Design and Configuration</div>
         <div class="project-desc">Network management design for MAN Surabaya High School using Cisco Packet Tracer, covering topology design, IP addressing, and network configuration to support efficient and stable data communication.</div>
         <div class="project-techs">
           <span class="project-tech"><span class="tag-ic tag-ic--dot">CP</span>Cisco Packet Tracer</span>
         </div>
+        <div class="project-actions">
+          <button type="button" class="project-pdf-btn"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg> View PDF</button>
+        </div>
       </div>
-    </div>
+    </article>
+  </div>
 </section>
 
 <!-- CERTIFICATIONS -->
@@ -639,7 +661,7 @@
           <img class="cert-thumb" src="assets/cert1.jpg" alt="" loading="lazy">
         </div>
         <div class="cert-card-top">
-          <div class="cert-icon"><img src="assets/logo-bca.png" alt="Bank Central Asia"></div>
+          <div class="cert-icon"><img src="assets/logo-bca.png" alt="Bank Central Asia" loading="lazy" decoding="async"></div>
           <div>
             <div class="cert-name">Training Teknis Digital Factory Batch 1</div>
             <div class="cert-issuer">Bank Central Asia · OutSystems</div>
@@ -660,7 +682,7 @@
           <img class="cert-thumb" src="assets/cert2.jpg" alt="" loading="lazy">
         </div>
         <div class="cert-card-top">
-          <div class="cert-icon"><img src="assets/logo-bitlabs.png" alt="Bitlabs Academy"></div>
+          <div class="cert-icon"><img src="assets/logo-bitlabs.png" alt="Bitlabs Academy" loading="lazy" decoding="async"></div>
           <div>
             <div class="cert-name">Data Analytics For Business</div>
             <div class="cert-issuer">Bitlabs Academy · Excel, Python, Tableau</div>
@@ -681,7 +703,7 @@
           <img class="cert-thumb" src="assets/cert3.jpg" alt="" loading="lazy">
         </div>
         <div class="cert-card-top">
-          <div class="cert-icon"><img src="assets/logo-bapomi.jpeg" alt="BAPOMI Jatim"></div>
+          <div class="cert-icon"><img src="assets/logo-bapomi.jpeg" alt="BAPOMI Jatim" loading="lazy" decoding="async"></div>
           <div>
             <div class="cert-name">Pekan Olahraga Mahasiswa Provinsi Jawa Timur II</div>
             <div class="cert-issuer">BAPOMI Jatim · Mobile Legends</div>
@@ -702,7 +724,7 @@
           <img class="cert-thumb" src="assets/cert4.jpeg" alt="" loading="lazy">
         </div>
         <div class="cert-card-top">
-          <div class="cert-icon"><img src="assets/logo-unesa.png" alt="UNESA"></div>
+          <div class="cert-icon"><img src="assets/logo-unesa.png" alt="UNESA" loading="lazy" decoding="async"></div>
           <div>
             <div class="cert-name">Lomba Karya Teknologi</div>
             <div class="cert-issuer">UNESA · Robot Professional</div>
@@ -720,7 +742,7 @@
 
       <div class="cert-card">
         <div class="cert-card-top">
-          <div class="cert-icon"><img src="assets/logo-bnsp.png" alt="Badan Nasional Sertifikasi Profesi"></div>
+          <div class="cert-icon"><img src="assets/logo-bnsp.png" alt="Badan Nasional Sertifikasi Profesi" loading="lazy" decoding="async"></div>
           <div>
             <div class="cert-name">Junior Web Programmer</div>
             <div class="cert-issuer">Badan Nasional Sertifikasi Profesi · Laravel</div>
@@ -748,7 +770,7 @@
           <img class="cert-thumb" src="assets/vol1.jpg" alt="" loading="lazy">
         </div>
         <div class="cert-card-top">
-          <div class="cert-icon"><img src="assets/logo-bemfik.jpg" alt="BEM Fakultas Ilmu Komputer"></div>
+          <div class="cert-icon"><img src="assets/logo-bemfik.jpg" alt="BEM Fakultas Ilmu Komputer" loading="lazy" decoding="async"></div>
           <div>
             <div class="cert-name">MOSAIK 2024 x LKMM Pra-TD</div>
             <div class="cert-issuer">BEM Fakultas Ilmu Komputer</div>
@@ -769,7 +791,7 @@
           <img class="cert-thumb" src="assets/vol2.jpg" alt="" loading="lazy">
         </div>
         <div class="cert-card-top">
-          <div class="cert-icon"><img src="assets/logo-bemfik.jpg" alt="BEM Fakultas Ilmu Komputer"></div>
+          <div class="cert-icon"><img src="assets/logo-bemfik.jpg" alt="BEM Fakultas Ilmu Komputer" loading="lazy" decoding="async"></div>
           <div>
             <div class="cert-name">Fasilkom Fest 2023/2024</div>
             <div class="cert-issuer">BEM Fakultas Ilmu Komputer</div>
@@ -790,7 +812,7 @@
           <img class="cert-thumb" src="assets/vol3.jpg" alt="" loading="lazy">
         </div>
         <div class="cert-card-top">
-          <div class="cert-icon"><img src="assets/logo-himasifo.png" alt="HIMA Sistem Informasi"></div>
+          <div class="cert-icon"><img src="assets/logo-himasifo.png" alt="HIMA Sistem Informasi" loading="lazy" decoding="async"></div>
           <div>
             <div class="cert-name">Studi Mengenal Sistem Informasi (DIMENSI 2024)</div>
             <div class="cert-issuer">HIMA Sistem Informasi</div>
@@ -811,7 +833,7 @@
           <img class="cert-thumb" src="assets/vol4.jpg" alt="" loading="lazy">
         </div>
         <div class="cert-card-top">
-          <div class="cert-icon"><img src="assets/logo-himasifo.png" alt="HIMA Sistem Informasi"></div>
+          <div class="cert-icon"><img src="assets/logo-himasifo.png" alt="HIMA Sistem Informasi" loading="lazy" decoding="async"></div>
           <div>
             <div class="cert-name">Information System Competition (ISC)</div>
             <div class="cert-issuer">HIMA Sistem Informasi</div>
@@ -832,7 +854,7 @@
           <img class="cert-thumb" src="assets/vol5.jpg" alt="" loading="lazy">
         </div>
         <div class="cert-card-top">
-          <div class="cert-icon"><img src="assets/logo-bemfik.jpg" alt="BEM Fakultas Ilmu Komputer"></div>
+          <div class="cert-icon"><img src="assets/logo-bemfik.jpg" alt="BEM Fakultas Ilmu Komputer" loading="lazy" decoding="async"></div>
           <div>
             <div class="cert-name">MOSAIK 2023</div>
             <div class="cert-issuer">BEM Fakultas Ilmu Komputer</div>
@@ -853,7 +875,7 @@
           <img class="cert-thumb" src="assets/vol6.jpg" alt="" loading="lazy">
         </div>
         <div class="cert-card-top">
-          <div class="cert-icon"><img src="assets/logo-himasifo.png" alt="HIMA Sistem Informasi"></div>
+          <div class="cert-icon"><img src="assets/logo-himasifo.png" alt="HIMA Sistem Informasi" loading="lazy" decoding="async"></div>
           <div>
             <div class="cert-name">DIES Natalis Sistem Informasi</div>
             <div class="cert-issuer">HIMA Sistem Informasi</div>
